@@ -15,9 +15,8 @@ import com.example.myfirstapplication.data.ServerException
 import com.example.myfirstapplication.data.ServiceLocator
 import com.example.myfirstapplication.domain.model.Song
 import com.example.myfirstapplication.domain.repository.ResultSource
-import com.example.myfirstapplication.domain.usecase.SearchSongsUseCase
+import com.example.myfirstapplication.domain.repository.SongRepository
 import java.io.IOException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,9 +26,8 @@ import retrofit2.HttpException
 
 class SongSearchViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val searchSongsUseCase: SearchSongsUseCase
+    private val repository: SongRepository
 ) : ViewModel() {
-    private var searchJob: Job? = null
     private val _uiState = MutableStateFlow(
         SongSearchUiState(query = savedStateHandle[QUERY_KEY] ?: "")
     )
@@ -55,12 +53,11 @@ class SongSearchViewModel(
             return
         }
 
-        searchJob?.cancel()
-        searchJob = viewModelScope.launch {
+        viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessageResId = null, errorCode = null) }
-            runCatching { searchSongsUseCase(query) }
+            runCatching { repository.searchSongs(query) }
                 .onSuccess { result ->
-                    val snackbar = when (result.source) {
+                    val snackbarResId = when (result.source) {
                         ResultSource.Network -> R.string.snackbar_loaded_from_server
                         ResultSource.Cache -> R.string.snackbar_loaded_from_cache
                     }
@@ -73,7 +70,7 @@ class SongSearchViewModel(
                             } else {
                                 null
                             },
-                            snackbarMessageResId = snackbar
+                            snackbarMessageResId = snackbarResId
                         )
                     }
                 }
@@ -104,7 +101,7 @@ class SongSearchViewModel(
                 val repository = ServiceLocator.provideSongRepository(application)
                 SongSearchViewModel(
                     savedStateHandle = createSavedStateHandle(),
-                    searchSongsUseCase = SearchSongsUseCase(repository)
+                    repository = repository
                 )
             }
         }

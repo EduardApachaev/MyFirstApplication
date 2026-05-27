@@ -10,16 +10,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object ServiceLocator {
-    @Volatile
-    private var repository: SongRepository? = null
-
     fun provideSongRepository(context: Context): SongRepository {
-        return repository ?: synchronized(this) {
-            repository ?: createRepository(context.applicationContext).also { repository = it }
-        }
-    }
-
-    private fun createRepository(context: Context): SongRepository {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BASIC
         }
@@ -33,6 +24,6 @@ object ServiceLocator {
             .build()
             .create(ItunesApi::class.java)
 
-        return SongRepositoryImpl(api = api, cache = SongCache(context))
+        return SongRepositoryImpl(api = api, cache = SongCache(context.applicationContext))
     }
 }
