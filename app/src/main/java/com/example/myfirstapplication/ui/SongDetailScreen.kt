@@ -20,9 +20,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.myfirstapplication.R
 import com.example.myfirstapplication.domain.model.Song
 
 @Composable
@@ -40,7 +42,7 @@ fun SongDetailScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         OutlinedButton(onClick = onBack) {
-            Text("Назад")
+            Text(stringResource(R.string.back_button))
         }
 
         when {
@@ -53,20 +55,21 @@ fun SongDetailScreen(
 
 @Composable
 private fun SongDetails(song: Song) {
+    val unknownValue = stringResource(R.string.unknown_value)
     AlbumArt(
         song = song,
         modifier = Modifier.fillMaxWidth()
     )
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            text = song.title,
+            text = song.title.ifBlank { unknownValue },
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = song.artist,
+            text = song.artist.ifBlank { unknownValue },
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold
@@ -82,18 +85,18 @@ private fun SongDetails(song: Song) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            DetailRow(label = "Альбом", value = song.album)
-            DetailRow(label = "Год выхода", value = song.releaseYear)
-            DetailRow(label = "Жанр", value = song.genre)
-            DetailRow(label = "Страна", value = song.country)
-            DetailRow(label = "Длительность", value = song.duration)
-            DetailRow(label = "Цена в iTunes", value = song.price)
+            DetailRow(label = stringResource(R.string.detail_album), value = song.album.ifBlank { unknownValue })
+            DetailRow(label = stringResource(R.string.detail_release_year), value = song.releaseYear.ifBlank { unknownValue })
+            DetailRow(label = stringResource(R.string.detail_genre), value = song.genre.ifBlank { unknownValue })
+            DetailRow(label = stringResource(R.string.detail_country), value = song.country.ifBlank { unknownValue })
+            DetailRow(label = stringResource(R.string.detail_duration), value = song.duration.ifBlank { unknownValue })
+            DetailRow(label = stringResource(R.string.detail_price), value = song.price.ifBlank { unknownValue })
         }
     }
 
     song.previewUrl?.let {
         Text(
-            text = "Превью доступно в ответе API: $it",
+            text = stringResource(R.string.preview_url, it),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.64f)
         )
@@ -133,12 +136,12 @@ private fun MissingSong(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Песня не найдена в текущем списке",
+            text = stringResource(R.string.missing_song_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
         Button(onClick = onBack) {
-            Text("Вернуться к поиску")
+            Text(stringResource(R.string.return_to_search_button))
         }
     }
 }

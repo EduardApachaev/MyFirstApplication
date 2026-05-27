@@ -9,7 +9,6 @@ import com.example.myfirstapplication.domain.repository.SongRepository
 import com.example.myfirstapplication.domain.repository.SongSearchResult
 import java.io.IOException
 import java.util.Locale
-import retrofit2.HttpException
 
 class SongRepositoryImpl(
     private val api: ItunesApi,
@@ -37,15 +36,6 @@ class SongRepositoryImpl(
 
 class ServerException(val code: Int) : IOException("Server returned HTTP $code")
 
-fun Throwable.toFriendlyMessage(): String {
-    return when (this) {
-        is ServerException -> "Сервер вернул ошибку $code. Попробуйте другой запрос."
-        is HttpException -> "Сервер вернул ошибку ${code()}. Попробуйте позже."
-        is IOException -> "Не удалось подключиться к серверу. Проверьте интернет."
-        else -> "Что-то пошло не так. Попробуйте еще раз."
-    }
-}
-
 private fun SongDto.toDomain(): Song? {
     val id = trackId ?: return null
     return Song(
@@ -64,10 +54,10 @@ private fun SongDto.toDomain(): Song? {
     )
 }
 
-private fun String?.orUnknown(): String = this?.takeIf { it.isNotBlank() } ?: "Не указано"
+private fun String?.orUnknown(): String = this?.takeIf { it.isNotBlank() } ?: ""
 
 private fun Long?.formatDuration(): String {
-    val millis = this ?: return "Не указано"
+    val millis = this ?: return ""
     val totalSeconds = millis / 1000
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
@@ -75,6 +65,6 @@ private fun Long?.formatDuration(): String {
 }
 
 private fun formatPrice(price: Double?, currency: String?): String {
-    if (price == null || currency.isNullOrBlank() || price <= 0.0) return "Не указано"
+    if (price == null || currency.isNullOrBlank() || price <= 0.0) return ""
     return "%.2f %s".format(Locale.US, price, currency)
 }

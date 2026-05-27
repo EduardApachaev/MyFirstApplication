@@ -37,11 +37,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.myfirstapplication.R
 import com.example.myfirstapplication.domain.model.Song
 import com.example.myfirstapplication.presentation.SongSearchUiState
 
@@ -56,9 +58,10 @@ fun SongSearchScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
+    val snackbarMessage = uiState.snackbarMessageResId?.let { stringResource(it) }
 
-    LaunchedEffect(uiState.snackbarMessage) {
-        val message = uiState.snackbarMessage ?: return@LaunchedEffect
+    LaunchedEffect(snackbarMessage) {
+        val message = snackbarMessage ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message)
         onSnackbarShown()
     }
@@ -75,13 +78,13 @@ fun SongSearchScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Music Finder",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "Введите трек или артиста, выберите песню и посмотрите подробности.",
+                text = stringResource(R.string.search_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
             )
@@ -95,7 +98,7 @@ fun SongSearchScreen(
                     onValueChange = onQueryChange,
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    label = { Text("Песня или артист") },
+                    label = { Text(stringResource(R.string.search_field_label)) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(
                         onSearch = {
@@ -111,17 +114,20 @@ fun SongSearchScreen(
                     },
                     enabled = !uiState.isLoading
                 ) {
-                    Text("Найти")
+                    Text(stringResource(R.string.search_button))
                 }
             }
 
-            uiState.errorMessage?.let { message ->
+            uiState.errorMessageResId?.let { messageResId ->
+                val message = uiState.errorCode?.let { code ->
+                    stringResource(messageResId, code)
+                } ?: stringResource(messageResId)
                 ErrorMessage(message = message)
             }
 
             when {
                 uiState.isLoading -> LoadingState()
-                uiState.songs.isEmpty() && uiState.errorMessage == null -> EmptyState()
+                uiState.songs.isEmpty() && uiState.errorMessageResId == null -> EmptyState()
                 else -> SongList(songs = uiState.songs, onSongClick = onSongClick)
             }
         }
@@ -148,6 +154,7 @@ private fun SongRow(
     song: Song,
     onClick: () -> Unit
 ) {
+    val unknownValue = stringResource(R.string.unknown_value)
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -163,7 +170,10 @@ private fun SongRow(
         ) {
             AsyncImage(
                 model = song.artworkUrl,
-                contentDescription = "Обложка ${song.title}",
+                contentDescription = stringResource(
+                    R.string.cd_album_art,
+                    song.title.ifBlank { unknownValue }
+                ),
                 modifier = Modifier
                     .size(72.dp)
                     .clip(RoundedCornerShape(8.dp))
@@ -175,21 +185,21 @@ private fun SongRow(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = song.title,
+                    text = song.title.ifBlank { unknownValue },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = song.artist,
+                    text = song.artist.ifBlank { unknownValue },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = song.album,
+                    text = song.album.ifBlank { unknownValue },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
@@ -220,13 +230,13 @@ private fun EmptyState() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Начните поиск",
+                text = stringResource(R.string.empty_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Например: Queen, Adele, Imagine Dragons",
+                text = stringResource(R.string.empty_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.64f)
             )
@@ -255,9 +265,13 @@ internal fun AlbumArt(
     song: Song,
     modifier: Modifier = Modifier
 ) {
+    val unknownValue = stringResource(R.string.unknown_value)
     AsyncImage(
         model = song.artworkUrl,
-        contentDescription = "Обложка ${song.title}",
+        contentDescription = stringResource(
+            R.string.cd_album_art,
+            song.title.ifBlank { unknownValue }
+        ),
         modifier = modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(8.dp))

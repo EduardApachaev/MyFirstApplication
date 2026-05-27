@@ -1,6 +1,7 @@
 package com.example.myfirstapplication.presentation
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -9,17 +10,20 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.myfirstapplication.R
+import com.example.myfirstapplication.data.ServerException
 import com.example.myfirstapplication.data.ServiceLocator
-import com.example.myfirstapplication.data.toFriendlyMessage
 import com.example.myfirstapplication.domain.model.Song
 import com.example.myfirstapplication.domain.repository.ResultSource
 import com.example.myfirstapplication.domain.usecase.SearchSongsUseCase
+import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 class SongSearchViewModel(
     private val savedStateHandle: SavedStateHandle,
@@ -39,40 +43,48 @@ class SongSearchViewModel(
 
     fun onQueryChange(query: String) {
         savedStateHandle[QUERY_KEY] = query
-        _uiState.update { it.copy(query = query, errorMessage = null) }
+        _uiState.update { it.copy(query = query, errorMessageResId = null, errorCode = null) }
     }
 
     fun search() {
         val query = _uiState.value.query.trim()
         if (query.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Введите название песни или артиста") }
+            _uiState.update {
+                it.copy(errorMessageResId = R.string.error_empty_query, errorCode = null)
+            }
             return
         }
 
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, errorMessageResId = null, errorCode = null) }
             runCatching { searchSongsUseCase(query) }
                 .onSuccess { result ->
                     val snackbar = when (result.source) {
-                        ResultSource.Network -> "Данные загружены с сервера"
-                        ResultSource.Cache -> "Данные взяты из локального кэша"
+                        ResultSource.Network -> R.string.snackbar_loaded_from_server
+                        ResultSource.Cache -> R.string.snackbar_loaded_from_cache
                     }
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             songs = result.songs,
-                            errorMessage = if (result.songs.isEmpty()) "Ничего не найдено" else null,
-                            snackbarMessage = snackbar
+                            errorMessageResId = if (result.songs.isEmpty()) {
+                                R.string.error_nothing_found
+                            } else {
+                                null
+                            },
+                            snackbarMessageResId = snackbar
                         )
                     }
                 }
                 .onFailure { throwable ->
+                    val serverCode = throwable.serverCodeOrNull()
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             songs = emptyList(),
-                            errorMessage = throwable.toFriendlyMessage()
+                            errorMessageResId = throwable.toMessageResId(),
+                            errorCode = serverCode
                         )
                     }
                 }
@@ -80,7 +92,7 @@ class SongSearchViewModel(
     }
 
     fun clearSnackbar() {
-        _uiState.update { it.copy(snackbarMessage = null) }
+        _uiState.update { it.copy(snackbarMessageResId = null) }
     }
 
     companion object {
@@ -103,6 +115,25 @@ data class SongSearchUiState(
     val query: String = "",
     val songs: List<Song> = emptyList(),
     val isLoading: Boolean = false,
-    val errorMessage: String? = null,
-    val snackbarMessage: String? = null
+    @StringRes val errorMessageResId: Int? = null,
+    val errorCode: Int? = null,
+    @StringRes val snackbarMessageResId: Int? = null
 )
+
+@StringRes
+private fun Throwable.toMessageResId(): Int {
+    return when (this) {
+        is ServerException -> R.string.error_server_code_try_another
+        is HttpException -> R.string.error_server_code_try_later
+        is IOException -> R.string.error_connection
+        else -> R.string.error_unknown
+    }
+}
+
+private fun Throwable.serverCodeOrNull(): Int? {
+    return when (this) {
+        is ServerException -> code
+        is HttpException -> code()
+        else -> null
+    }
+}
