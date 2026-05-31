@@ -1,3 +1,33 @@
 <resources>
-    <string name="app_name">My First Application</string>
+    <string name="app_name">Music Finder</string>
+    <string name="search_description">Введите трек или артиста, выберите песню и посмотрите подробности.</string>
+    <string name="search_field_label">Песня или артист</string>
+    <string name="search_button">Найти</string>
+    <string name="empty_title">Начните поиск</string>
+    <string name="empty_subtitle">Например: Queen, Adele, Imagine Dragons</string>
+    <string name="cd_album_art">Обложка %1$s</string>
+    <string name="unknown_value">Не указано</string>
+    <string name="back_button">Назад</string>
+    <string name="detail_album">Альбом</string>
+    <string name="detail_release_year">Год выхода</string>
+    <string name="detail_genre">Жанр</string>
+    <string name="detail_country">Страна</string>
+    <string name="detail_duration">Длительность</string>
+    <string name="detail_price">Цена в iTunes</string>
+    <string name="preview_url">Превью доступно в ответе API: %1$s</string>
+    <string name="missing_song_title">Песня не найдена в текущем списке</string>
+    <string name="return_to_search_button">Вернуться к поиску</string>
+    <string name="error_empty_query">Введите название песни или артиста</string>
+    <string name="error_nothing_found">Ничего не найдено</string>
+    <string name="error_server_code_try_another">Сервер вернул ошибку %1$d. Попробуйте другой запрос.</string>
+    <string name="error_server_code_try_later">Сервер вернул ошибку %1$d. Попробуйте позже.</string>
+    <string name="error_connection">Не удалось подключиться к серверу. Проверьте интернет.</string>
+    <string name="error_unknown">Что-то пошло не так. Попробуйте еще раз.</string>
+    <string name="snackbar_loaded_from_server">Данные загружены с сервера</string>
+    <string name="snackbar_loaded_from_cache">Данные взяты из локального кеша</string>
+    <string name="app_info_title">О Music Finder</string>
+    <string name="app_info_message">Music Finder ищет песни в каталоге iTunes, сохраняет последние результаты в локальный кеш, открывает экран подробностей, логирует переходы по экранам и умеет показывать data push-уведомления.</string>
+    <string name="app_info_accept_button">Понятно</string>
+    <string name="notification_channel_name">Обновления Music Finder</string>
+    <string name="notification_channel_description">Promo, auth и сервисные уведомления</string>
 </resources>
