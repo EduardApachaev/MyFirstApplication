@@ -1,16 +1,20 @@
 package com.example.myfirstapplication.presentation
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myfirstapplication.R
 import com.example.myfirstapplication.data.ServerException
-import com.example.myfirstapplication.data.SongSelectionStore
 import com.example.myfirstapplication.domain.model.Song
 import com.example.myfirstapplication.domain.repository.ResultSource
 import com.example.myfirstapplication.domain.usecase.SearchSongsUseCase
+import com.example.myfirstapplication.domain.usecase.SaveSelectedSongUseCase
 import java.io.IOException
 import javax.inject.Inject
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +24,7 @@ import retrofit2.HttpException
 
 class SongSearchViewModel @Inject constructor(
     private val searchSongsUseCase: SearchSongsUseCase,
-    private val selectionStore: SongSelectionStore
+    private val saveSelectedSongUseCase: SaveSelectedSongUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SongSearchUiState())
     val uiState: StateFlow<SongSearchUiState> = _uiState.asStateFlow()
@@ -30,7 +34,7 @@ class SongSearchViewModel @Inject constructor(
     }
 
     fun selectSong(song: Song) {
-        selectionStore.save(song)
+        saveSelectedSongUseCase(song)
     }
 
     fun search() {
@@ -53,7 +57,7 @@ class SongSearchViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            songs = result.songs,
+                            songs = result.songs.toImmutableList(),
                             errorMessageResId = if (result.songs.isEmpty()) {
                                 R.string.error_nothing_found
                             } else {
@@ -68,7 +72,7 @@ class SongSearchViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            songs = emptyList(),
+                            songs = persistentListOf(),
                             errorMessageResId = throwable.toMessageResId(),
                             errorCode = serverCode
                         )
@@ -83,9 +87,10 @@ class SongSearchViewModel @Inject constructor(
 
 }
 
+@Immutable
 data class SongSearchUiState(
     val query: String = "",
-    val songs: List<Song> = emptyList(),
+    val songs: ImmutableList<Song> = persistentListOf(),
     val isLoading: Boolean = false,
     @StringRes val errorMessageResId: Int? = null,
     val errorCode: Int? = null,

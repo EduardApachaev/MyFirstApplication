@@ -2,6 +2,7 @@ package com.example.myfirstapplication.domain.usecase
 
 import com.example.myfirstapplication.domain.repository.SongRepository
 import com.example.myfirstapplication.domain.repository.SongSearchResult
+import com.example.myfirstapplication.domain.repository.ResultSource
 import javax.inject.Inject
 
 class SearchSongsUseCase @Inject constructor(
@@ -9,6 +10,10 @@ class SearchSongsUseCase @Inject constructor(
 ) {
 
     suspend operator fun invoke(query: String): SongSearchResult {
-        return repository.searchSongs(query)
+        val normalizedQuery = query.trim()
+        if (normalizedQuery.isBlank()) {
+            return SongSearchResult(emptyList(), ResultSource.Cache)
+        }
+        return repository.searchSongs(normalizedQuery)
     }
 }
