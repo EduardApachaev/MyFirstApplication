@@ -2,10 +2,16 @@ package com.example.myfirstapplication.data.cache
 
 import android.content.Context
 import com.example.myfirstapplication.data.remote.SongDto
+import com.example.myfirstapplication.di.ApplicationContext
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class SongCache(context: Context) {
+@Singleton
+class SongCache @Inject constructor(
+    @ApplicationContext context: Context
+) {
     private val preferences = context.getSharedPreferences("song_search_cache", Context.MODE_PRIVATE)
     private val gson = Gson()
     private val songsType = object : TypeToken<List<SongDto>>() {}.type

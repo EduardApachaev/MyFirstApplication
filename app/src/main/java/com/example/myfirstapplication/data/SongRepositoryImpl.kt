@@ -9,12 +9,16 @@ import com.example.myfirstapplication.domain.repository.SongRepository
 import com.example.myfirstapplication.domain.repository.SongSearchResult
 import java.io.IOException
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class SongRepositoryImpl(
+@Singleton
+class SongRepositoryImpl @Inject constructor(
     private val api: ItunesApi,
-    private val cache: SongCache,
-    private val cacheTtlMillis: Long = 60_000L
+    private val cache: SongCache
 ) : SongRepository {
+    private val cacheTtlMillis: Long = 60_000L
+
     override suspend fun searchSongs(query: String): SongSearchResult {
         val normalizedQuery = query.trim()
         if (normalizedQuery.equals("404", ignoreCase = true) ||

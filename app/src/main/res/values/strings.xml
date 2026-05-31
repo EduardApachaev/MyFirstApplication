@@ -24,5 +24,10 @@
     <string name="error_connection">Не удалось подключиться к серверу. Проверьте интернет.</string>
     <string name="error_unknown">Что-то пошло не так. Попробуйте еще раз.</string>
     <string name="snackbar_loaded_from_server">Данные загружены с сервера</string>
-    <string name="snackbar_loaded_from_cache">Данные взяты из локального кэша</string>
+    <string name="snackbar_loaded_from_cache">Данные взяты из локального кеша</string>
+    <string name="app_info_title">О Music Finder</string>
+    <string name="app_info_message">Music Finder ищет песни в каталоге iTunes, сохраняет последние результаты в локальный кеш, открывает экран подробностей, логирует переходы по экранам и умеет показывать data push-уведомления.</string>
+    <string name="app_info_accept_button">Понятно</string>
+    <string name="notification_channel_name">Обновления Music Finder</string>
+    <string name="notification_channel_description">Promo, auth и сервисные уведомления</string>
 </resources>
